@@ -1,0 +1,2 @@
+id,sentence,expected,error_category,notes
+1,,,non_word,"categories: non_word | real_word | multi_error | ambiguous | proper_noun | correct"

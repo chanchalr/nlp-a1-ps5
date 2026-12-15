@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Model / resource caches
+.cache/
+*.bin
+*.pt
+.huggingface/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Eval outputs (keep datasets, ignore generated runs)
+evaluation/results/
+report/screenshots/*.tmp

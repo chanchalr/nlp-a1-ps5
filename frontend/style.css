@@ -1,0 +1,7 @@
+/* Minimal styling; expand during the UI phase.
+   TODO: error highlight color, candidate chip, score badge, accept/reject buttons. */
+
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 820px; }
+textarea { width: 100%; font-size: 1rem; }
+button { margin-top: 0.5rem; padding: 0.5rem 1rem; }
+#results { white-space: pre-wrap; margin-top: 1rem; }

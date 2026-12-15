@@ -1,0 +1,22 @@
+{
+  "_comment": "Healthcare KG for Task B. >=20 entities, >=3 relationship types, multilingual (ml/hi) aliases on >=5 entities. Build the real data in the KG phase; do NOT tailor it to the eval set's expected answers.",
+  "entities": [
+    {
+      "id": "paracetamol",
+      "type": "Drug",
+      "aliases": {
+        "en": ["acetaminophen"],
+        "ml": [],
+        "hi": []
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "_comment": "relationship types to use: treats, is_a, interacts_with",
+      "source": "paracetamol",
+      "target": "fever",
+      "type": "treats"
+    }
+  ]
+}

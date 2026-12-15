@@ -1,0 +1,18 @@
+# Web
+flask>=3.0
+
+# Candidate generation
+symspellpy>=6.7        # edit-distance candidates + frequency dictionary
+jellyfish>=1.0         # Damerau-Levenshtein + phonetic (Metaphone/Soundex)
+
+# Context + NER
+transformers>=4.40     # masked-LM context scoring (distilbert)
+torch>=2.2             # transformers backend (CPU is fine for the lab)
+spacy>=3.7             # NER for protecting proper nouns / entities
+# After install: python -m spacy download en_core_web_sm
+
+# Knowledge graph (Task B)
+networkx>=3.2
+
+# Baseline for comparison (Task A4)
+pyspellchecker>=0.8
