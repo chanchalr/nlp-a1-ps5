@@ -2,7 +2,7 @@
 evaluation/datasets/task_a_dataset.csv and print the metric table.
 
 Baseline: pyspellchecker (pure edit distance, no context).
-Proposed: spellchecker.engine.SpellChecker(enable_kg=False).
+Proposed: checker.engine.SpellChecker(enable_kg=False).
 """
 
 from __future__ import annotations

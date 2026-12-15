@@ -1,18 +1,21 @@
+# Pure-Python stack: no compiled extensions, runs on Python 3.9-3.14, and is
+# virtual-lab friendly (no multi-hundred-MB model downloads).
+
 # Web
 flask>=3.0
 
-# Candidate generation
-symspellpy>=6.7        # edit-distance candidates + frequency dictionary
-jellyfish>=1.0         # Damerau-Levenshtein + phonetic (Metaphone/Soundex)
+# Lexicon + base candidate generation (frequency dictionary, pure Python)
+pyspellchecker>=0.8
 
-# Context + NER
-transformers>=4.40     # masked-LM context scoring (distilbert)
-torch>=2.2             # transformers backend (CPU is fine for the lab)
-spacy>=3.7             # NER for protecting proper nouns / entities
-# After install: python -m spacy download en_core_web_sm
+# Context language model (n-grams), POS tagging for entity protection,
+# and tokenization. Corpora are fetched once via scripts/download_models.py.
+nltk>=3.8
+
+# Phonetic matching (Double Metaphone, pure Python)
+metaphone>=0.6
 
 # Knowledge graph (Task B)
 networkx>=3.2
 
-# Baseline for comparison (Task A4)
-pyspellchecker>=0.8
+# Tests
+pytest>=8.0

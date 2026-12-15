@@ -14,7 +14,7 @@ from dataclasses import asdict
 from flask import Flask, jsonify, request, send_from_directory
 
 import config
-from spellchecker.engine import SpellChecker
+from checker.engine import SpellChecker
 
 app = Flask(__name__, static_folder="frontend", static_url_path="")
 

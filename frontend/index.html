@@ -9,12 +9,30 @@
 <body>
   <main>
     <h1>Intelligent Spell Checker</h1>
-    <!-- TODO: input textarea, "Check" button, highlighted-errors view,
-         candidate chips with scores + accept/reject/select, original vs corrected. -->
-    <textarea id="input" rows="6" placeholder="Enter text with multiple sentences..."></textarea>
-    <button id="check">Check</button>
-    <section id="results"></section>
+    <p class="sub">NLP-based correction with candidate ranking (lexical + contextual).</p>
+
+    <textarea id="input" rows="5"
+      placeholder="Type or paste text with multiple sentences...">The docter gave me medecine for my hedache yesterday.</textarea>
+
+    <div class="controls">
+      <button id="check">Check spelling</button>
+      <span id="status"></span>
+    </div>
+
+    <section id="output" hidden>
+      <h2>Detected text</h2>
+      <p class="hint">Click a highlighted word to see ranked suggestions, then accept or reject.</p>
+      <div id="annotated" class="annotated"></div>
+
+      <h2>Corrected text</h2>
+      <div id="corrected" class="corrected"></div>
+      <button id="copy" class="secondary">Copy corrected text</button>
+    </section>
   </main>
+
+  <!-- Candidate popover -->
+  <div id="popover" class="popover" hidden></div>
+
   <script src="app.js"></script>
 </body>
 </html>

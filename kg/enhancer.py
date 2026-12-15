@@ -14,7 +14,7 @@ edge/alias and the kg_score (and sometimes the final pick) changes.
 from __future__ import annotations
 
 from kg.graph import HealthcareKG
-from spellchecker.types import Candidate
+from checker.types import Candidate
 
 
 class KGEnhancer:
