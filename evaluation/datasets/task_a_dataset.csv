@@ -1,2 +1,31 @@
 id,sentence,expected,error_category,notes
-1,,,non_word,"categories: non_word | real_word | multi_error | ambiguous | proper_noun | correct"
+1,"I recieved your leter yesterday.","I received your letter yesterday.",non_word,two non-word misspellings
+2,"The docter wrote a prescripton.","The doctor wrote a prescription.",non_word,
+3,"She is studing for her examinaton.","She is studying for her examination.",non_word,
+4,"We should definately go tomorow.","We should definitely go tomorrow.",non_word,
+5,"He made an enormus mistke.","He made an enormous mistake.",non_word,
+6,"She went their to the store.","She went there to the store.",real_word,their/there homophone
+7,"The dog wagged it's tail.","The dog wagged its tail.",real_word,it's/its
+8,"Please give me you're book.","Please give me your book.",real_word,you're/your
+9,"We where very happy with the result.","We were very happy with the result.",real_word,where/were
+10,"He is to tired to walk home.","He is too tired to walk home.",real_word,to/too
+11,"The studnet recieved his reslts.","The student received his results.",multi_error,three misspellings
+12,"I beleive she is comming tomorow.","I believe she is coming tomorrow.",multi_error,
+13,"The wether was cold and windy.","The weather was cold and windy.",multi_error,
+14,"She bougt fresh vegtables.","She bought fresh vegetables.",multi_error,
+15,"He drempt of a beautifull garden.","He dreamt of a beautiful garden.",multi_error,
+16,"He gave a brif speech.","He gave a brief speech.",ambiguous,brif -> brief/brig
+17,"The techer was very kind.","The teacher was very kind.",ambiguous,techer -> teacher/tech
+18,"I saw a bare in the woods.","I saw a bear in the woods.",ambiguous,bare/bear real-word ambiguity
+19,"The wheather is nice today.","The weather is nice today.",ambiguous,wheather -> weather/whether
+20,"He tok the bus to work.","He took the bus to work.",ambiguous,tok -> took/talk
+21,"Sundar Pichai leads Google.","Sundar Pichai leads Google.",proper_noun,proper nouns must be preserved
+22,"She works at Microsoft in Seattle.","She works at Microsoft in Seattle.",proper_noun,
+23,"The patient was prescribed Amoxicillin.","The patient was prescribed Amoxicillin.",proper_noun,domain term / drug name
+24,"NASA launched a new satellite.","NASA launched a new satellite.",proper_noun,acronym
+25,"Dr. Sharma visited Mumbai.","Dr. Sharma visited Mumbai.",proper_noun,
+26,"The weather is pleasant today.","The weather is pleasant today.",correct,no change expected
+27,"She enjoys reading mystery novels.","She enjoys reading mystery novels.",correct,
+28,"They will travel to the mountains next week.","They will travel to the mountains next week.",correct,
+29,"He finished his homework before dinner.","He finished his homework before dinner.",correct,
+30,"Our team won the championship this year.","Our team won the championship this year.",correct,
