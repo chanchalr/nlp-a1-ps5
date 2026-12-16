@@ -18,9 +18,17 @@ from checker.engine import SpellChecker
 
 app = Flask(__name__, static_folder="frontend", static_url_path="")
 
-# One engine instance per process (models loaded once). enable_kg is wired to a
-# query flag so the UI/experiments can compare Strategy 1 vs 2.
-_checker = SpellChecker(enable_kg=False)
+# One engine instance per strategy, each loaded on first use and reused after.
+# Strategy 1 (enable_kg=False) is lexical + contextual only; Strategy 2
+# (enable_kg=True) adds the knowledge-graph boost. The request's enable_kg flag
+# selects between them so the UI can compare the two.
+_checkers: dict[bool, SpellChecker] = {}
+
+
+def _get_checker(enable_kg: bool) -> SpellChecker:
+    if enable_kg not in _checkers:
+        _checkers[enable_kg] = SpellChecker(enable_kg=enable_kg)
+    return _checkers[enable_kg]
 
 
 @app.get("/")
@@ -32,7 +40,8 @@ def index():
 def api_check():
     payload = request.get_json(force=True)
     text = payload.get("text", "")
-    result = _checker.check(text)
+    enable_kg = bool(payload.get("enable_kg", False))
+    result = _get_checker(enable_kg).check(text)
     print(f"[original]  {result.original_text}")
     print(f"[corrected] {result.corrected_text}")
     return jsonify(asdict(result))

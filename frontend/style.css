@@ -54,6 +54,9 @@ button:hover { filter: brightness(1.05); }
 button.secondary { background: var(--chip); color: var(--fg); margin-top: 0.5rem; }
 button:disabled { opacity: 0.6; cursor: default; }
 
+.kg-toggle { color: var(--muted); font-size: 0.9rem; display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.kg-toggle input { cursor: pointer; }
+
 #status { color: var(--muted); font-size: 0.9rem; }
 
 .annotated, .corrected {

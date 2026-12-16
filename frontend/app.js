@@ -5,6 +5,7 @@
 const els = {
   input: document.getElementById("input"),
   check: document.getElementById("check"),
+  enableKg: document.getElementById("enableKg"),
   status: document.getElementById("status"),
   output: document.getElementById("output"),
   annotated: document.getElementById("annotated"),
@@ -29,7 +30,7 @@ async function runCheck() {
     const resp = await fetch("/api/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, enable_kg: els.enableKg.checked }),
     });
     const data = await resp.json();
     // Seed each error's choice with the engine's suggestion.
