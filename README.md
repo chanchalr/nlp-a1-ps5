@@ -55,7 +55,7 @@ python app.py
 ## Evaluate
 
 ```bash
-python evaluation/run_task_a_eval.py     # baseline vs proposed (Task A4)
-python evaluation/run_task_b_eval.py     # Strategy 1 vs 2 (Task B1)
-python evaluation/run_perturbation.py    # KG perturbation experiment (Task B1)
+python -m evaluation.run_task_a_eval     # baseline vs proposed (Task A4)
+python -m evaluation.run_task_b_eval     # Strategy 1 vs 2 (Task B1)
+python -m evaluation.run_perturbation    # KG perturbation experiment (Task B1)
 ```
