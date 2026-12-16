@@ -6,10 +6,14 @@ Detection -- was a token correctly flagged as an error?
     precision = TP / (TP + FP)
     recall    = TP / (TP + FN)
     f1        = 2PR / (P + R)
+    f0.5      = 1.25PR / (0.25P + R)
   where
     TP = a real error that was flagged,
     FP = a correct word that was flagged,
     FN = a real error that was missed.
+  F0.5 weights precision twice as heavily as recall (beta = 0.5): for a spell
+  checker a false correction is more damaging than a missed error, so it is the
+  conventional GEC-style score alongside F1.
 
 Correction
     correction_accuracy   = (# errors corrected to the expected word) / (# real errors)
@@ -44,12 +48,24 @@ def f1_score(tp: int, fp: int, fn: int) -> float:
     return _safe_div(2 * p * r, p + r)
 
 
+def f05_score(tp: int, fp: int, fn: int) -> float:
+    """F0.5 (beta = 0.5): weights precision twice as heavily as recall.
+
+    This is the precision-favouring score GEC systems report, because wrongly
+    changing a correct word costs more than leaving an error uncorrected.
+    """
+    p, r = precision(tp, fp), recall(tp, fn)
+    beta_sq = 0.25
+    return _safe_div((1 + beta_sq) * p * r, beta_sq * p + r)
+
+
 def detection_prf(tp: int, fp: int, fn: int) -> dict[str, float]:
-    """Detection precision, recall and F1 as a dict."""
+    """Detection precision, recall, F1 and F0.5 as a dict."""
     return {
         "precision": precision(tp, fp),
         "recall": recall(tp, fn),
         "f1": f1_score(tp, fp, fn),
+        "f05": f05_score(tp, fp, fn),
     }
 
 

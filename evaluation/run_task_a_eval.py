@@ -67,6 +67,7 @@ class Report:
             "detection_precision": d["precision"],
             "detection_recall": d["recall"],
             "detection_f1": d["f1"],
+            "detection_f05": d["f05"],
             "correction_accuracy": correction_accuracy(self.corrected, self.total_errors),
             "false_correction_rate": false_correction_rate(self.wrongly_changed, self.total_correct),
         }
@@ -138,6 +139,7 @@ def _print_table(baseline: dict[str, float], proposed: dict[str, float]) -> None
         ("Detection precision", "detection_precision"),
         ("Detection recall", "detection_recall"),
         ("Detection F1", "detection_f1"),
+        ("Detection F0.5", "detection_f05"),
         ("Correction accuracy", "correction_accuracy"),
         ("False correction rate", "false_correction_rate"),
     ]

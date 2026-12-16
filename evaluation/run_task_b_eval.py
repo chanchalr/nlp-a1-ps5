@@ -83,6 +83,7 @@ def _print_table(strategy1: dict[str, float], strategy2: dict[str, float]) -> No
         ("Detection precision", "detection_precision"),
         ("Detection recall", "detection_recall"),
         ("Detection F1", "detection_f1"),
+        ("Detection F0.5", "detection_f05"),
         ("Correction accuracy", "correction_accuracy"),
         ("False correction rate", "false_correction_rate"),
         ("Named-entity preservation", "ne_preservation"),
