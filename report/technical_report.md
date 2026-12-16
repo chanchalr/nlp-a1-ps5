@@ -255,10 +255,211 @@ the Task B2 literature review.
 
 ---
 
-## 6. Pending deliverables
+## 6. Task B2 — proposed architecture, literature & critical evaluation
 
-- **Task B2 design** — architecture, 3 scholarly papers, workflow diagram, 2
-  industry scenarios. (Session 4's KG-QA / GraphRAG reference list is a starting
-  point for the papers.)
-- **Workflow diagram** of the end-to-end pipeline.
-- **UI screenshots** of the Flask web app.
+The Task B1 experiment showed a concrete, measurable benefit (correction accuracy
+0.667 → 1.000) and, through the perturbation runs, showed *why*: alias evidence
+and relationship evidence each independently move the ranking. This section
+generalises those findings into a proposed architecture for a knowledge
+graph-assisted multilingual spell checker, compares the design against
+alternatives, grounds it in the literature, and names where it would be used.
+
+### 6.1 Proposed architecture
+
+The design keeps the Task A ranker as the backbone and treats the knowledge graph
+as an *evidence source that is late-fused into ranking*, not as a replacement for
+lexical or contextual scoring. This preserves interpretability (every score stays
+explicit and additive, as in `checker/ranking.py`) while adding semantic
+discrimination.
+
+```mermaid
+flowchart TD
+    IN[Input text] --> PRE[Preprocessing and language identification]
+    PRE --> DET[Spelling-error detection<br/>non-word / real-word]
+    DET -->|no error| KEEP[Keep original]
+    DET -->|candidate error| CAND[Candidate generation<br/>edit distance + phonetic + dictionary]
+    PRE --> NER[NER and entity linking<br/>mention to KG entity]
+    NER --> KGR[KG retrieval<br/>aliases + 1-hop relationships]
+    CAND --> RANK[Candidate ranking]
+    KGR --> RANK
+    subgraph Ranking signals
+        LEX[Lexical similarity]
+        CTX[Contextual LM score]
+        GRAPH[Graph-based evidence<br/>alias + relationship]
+    end
+    LEX --> RANK
+    CTX --> RANK
+    GRAPH --> RANK
+    RANK --> DEC{Confidence-based decision<br/>top-1 margin vs threshold}
+    DEC -->|high margin| APPLY[Apply correction]
+    DEC -->|low margin / NE protected| HOLD[Retain original or request user confirmation]
+    APPLY --> FB[User feedback<br/>accept / reject / pick alternative]
+    HOLD --> FB
+    FB -.->|new alias / confirmed entity| KGR
+```
+
+The architecture answers the specific challenges the brief raises:
+
+1. **Identify & link misspelled words to KG entities.** Entity linking runs on
+   the *candidate set*, not just the surface token: each generated candidate is
+   looked up against entity ids and multilingual aliases, so a misspelled mention
+   (`astma`) links to the entity (`asthma`) via its candidate rather than needing
+   a correct spelling first. This is the mechanism already implemented in
+   `kg/enhancer.py`; the architecture formalises it as a mention→candidate→entity
+   path.
+2. **Distinguish similar-looking entities with different meanings.** Relationship
+   evidence breaks ties that lexical similarity cannot: a candidate whose KG
+   neighbour also appears in the sentence is boosted, so `naseau → nausea`
+   (a symptom co-occurring with a drug) wins over the lexically closer `nassau`.
+   The B1 perturbation run confirms this signal is decisive.
+3. **Cross-language correction via multilingual labels/aliases/relationships.**
+   Every entity carries per-language alias slots (`en` / `ml` / `hi`). A Malayalam
+   mention and an English mention resolve to the *same* entity node, so
+   relationship evidence is language-agnostic — the graph, not the surface string,
+   carries meaning across languages.
+4. **Combining KG evidence with lexical / embedding / contextual scores.** Late
+   fusion: `final = w_lex·lexical + w_ctx·context + w_kg·kg` (current weights
+   0.8 / 0.2 / 0.5). The KG term is additive and bounded in `[0, 1]`, so it
+   *re-ranks* without overriding a strong lexical+context agreement. Word
+   embeddings or a contextual-LM score would enter as additional additive terms
+   with their own weight, not as a redesign.
+5. **Words/entities not in the KG.** The KG term contributes 0 when nothing
+   links, so the system degrades gracefully to the Task A lexical+context ranker
+   — exactly the "entity not in the graph" dataset rows. No candidate is ever
+   *penalised* for being absent from the KG.
+6. **Detecting incorrect / incomplete / outdated KG information.** Two guards:
+   (a) the KG can only *add* evidence, never veto a correction, so a wrong edge
+   cannot force a bad correction past a confident lexical disagreement; (b) a
+   confidence margin (below) means weak or conflicting KG evidence defers rather
+   than acts. Operationally, user-feedback rejections are the signal for pruning
+   stale aliases/edges.
+7. **Avoiding unnecessary corrections to valid terminology.** Proper-noun and
+   domain-term protection from Task A is retained, and named-entity preservation
+   stays a first-class metric (1.000 in B1). The KG strengthens this: a token that
+   links to an entity alias is evidence the token is *already valid*.
+8. **When to retain the original or ask the user.** A confidence-based decision
+   on the top-1 vs top-2 score margin: a clear winner is applied; a narrow margin
+   (ambiguous) retains the original and surfaces alternatives for user
+   confirmation — the abstention behaviour Task A already shows, now made explicit
+   as a threshold in the pipeline.
+9. **Extending to new languages / domains.** New language = add an alias slot and
+   register the language (`config.py` `ACTIVE_LANGUAGES`); new domain = swap the
+   KG JSON. No engine code changes, as the Malayalam↔Hindi swap already
+   demonstrates.
+
+### 6.2 Alternative approaches considered
+
+| Approach | How it adds semantics | Why not chosen as the core |
+| --- | --- | --- |
+| Dictionary + entity aliases | Aliases added to the lexicon | No relationship reasoning — cannot break ties between lexically similar candidates (the B1 `nassau`/`nausea` case) |
+| KG embeddings (TransE-style) | Entities/relations as learned vectors; score by vector proximity | Needs training data, loses interpretability, and is overkill for a curated domain KG of ~24 entities |
+| Contextual-LM + KG injection (KnowBert-style) | Entity vectors fused into transformer attention | Highest semantic power but heavy, opaque, and off-scope for a classical/hybrid, fully-inspectable system |
+| **Entity linking + relationship-based ranking (chosen)** | Alias linking + 1-hop neighbour co-occurrence as additive ranking evidence | Interpretable, zero-training, degrades gracefully, and empirically decisive in B1 |
+
+The chosen family is the lightweight end of "graph-based semantic similarity /
+entity-linking + relationship ranking"; the heavier families remain upgrade paths
+(§6.4).
+
+### 6.3 Literature investigation
+
+Three peer-reviewed publications anchor the design. Each is examined for the
+problem it addresses, its methodology, the role of structured knowledge, its
+evaluation and reported limitations, and its relevance here.
+
+**[P1] De Cao et al. (2022), "Multilingual Autoregressive Entity Linking"
+(mGENRE), TACL 10:274–290.**
+- *Problem:* entity linking across 100+ languages, including languages with no
+  training data.
+- *Methodology:* a sequence-to-sequence model that *generates* the canonical
+  entity name token-by-token, constrained to a multilingual name index;
+  unseen-language mentions are handled by marginalising the language as a latent
+  variable.
+- *Role of structured knowledge:* the entity inventory (Wikidata names across
+  languages) is the structured prior that the decoder is constrained to.
+- *Evaluation / limitations:* state-of-the-art on three MEL benchmarks with a
+  compact ~2.2 GB index; limitations are reliance on a built name inventory and
+  seq2seq inference cost.
+- *Relevance:* validates the core multilingual premise of this design — that a
+  mention in Malayalam and in English should resolve to *one* entity node. mGENRE
+  is the heavyweight realisation of the alias-linking step in §6.1(3).
+
+**[P2] Wu et al. (2020), "Scalable Zero-shot Entity Linking with Dense Entity
+Retrieval" (BLINK), EMNLP, pp. 6397–6407.**
+- *Problem:* linking mentions to entities defined only by text, including entities
+  unseen at training time (zero-shot).
+- *Methodology:* a two-stage bi-encoder (fast dense retrieval of candidate
+  entities) followed by a cross-encoder re-ranker; entities are represented by
+  their descriptions, with no hand-built mention→entity tables.
+- *Role of structured knowledge:* the KB supplies entity descriptions; linking is
+  retrieval against them.
+- *Evaluation / limitations:* SotA on zero-shot and TACKBP-2010, ~2 ms retrieval
+  over 5.9 M candidates; limitations are the cost of the cross-encoder and
+  dependence on good descriptions.
+- *Relevance:* directly informs challenge §6.1(5) — graceful handling of entities
+  not in the local KG. BLINK's two-stage *retrieve-then-rerank* is the scalable
+  generalisation of this design's "retrieve candidates, then fuse graph evidence
+  into ranking."
+
+**[P3] Peters et al. (2019), "Knowledge Enhanced Contextual Word Representations"
+(KnowBert), EMNLP-IJCNLP, pp. 43–54.**
+- *Problem:* injecting curated knowledge-base facts into contextual word
+  representations.
+- *Methodology:* KnowBert links entities and updates word representations via
+  word-to-entity attention over WordNet and Wikipedia, at close to BERT's runtime.
+- *Role of structured knowledge:* KB entities are embedded and attended to,
+  improving word-sense disambiguation and entity typing.
+- *Evaluation / limitations:* gains on WSD, entity typing, relation extraction and
+  fact recall; limitations are added model complexity and KB-coverage dependence.
+- *Relevance:* the upper bound on challenge §6.1(4) — tightly coupling KG and
+  contextual scores. This design deliberately chooses *late fusion* over
+  KnowBert's deep fusion to keep scores interpretable (§6.4).
+
+**Critical comparison.** The three sit on a coupling spectrum: BLINK and mGENRE
+treat the KB as an *external linking target* (loose coupling, interpretable, the
+side this design follows), while KnowBert *fuses* the KB into the model's internal
+representations (tight coupling, more powerful, less inspectable). mGENRE's
+generative linking and BLINK's dense retrieval both scale far past a 24-entity
+curated graph but require trained models and large indices; this design trades
+that reach for zero-training interpretability appropriate to a small, high-trust
+domain KG — while adopting their *retrieve-then-rank* shape as the growth path.
+
+### 6.4 Justification of the selected strategy
+
+| Dimension | Chosen (alias + relationship late fusion) |
+| --- | --- |
+| Correction accuracy | Empirically decisive: 0.667 → 1.000 in B1, no new false corrections |
+| Semantic understanding | 1-hop relationship co-occurrence resolves ties lexical similarity cannot; multi-hop is a known gap |
+| Multilingual support | Per-entity alias slots; language-agnostic graph evidence; config-only language swap |
+| KG coverage | Degrades gracefully to Task A when coverage is absent (KG term → 0) |
+| Computational cost | Zero training; in-memory NetworkX lookups; negligible latency over Task A |
+| Scalability | Fine for curated domain KGs; for web-scale, swap in BLINK-style retrieval (§6.3) |
+| Interpretability | Every score additive and explicit — the decisive property for healthcare/finance review |
+
+For a regulated, high-trust domain the interpretability and graceful-degradation
+properties outweigh the raw accuracy ceiling of an embedding or deep-fusion
+approach; those remain documented upgrade paths rather than the default.
+
+### 6.5 Industry application scenarios
+
+1. **Healthcare / clinical communication (implemented domain).** Clinical notes
+   mix drug, disease and symptom names with abbreviations and regional-language
+   terms. A lexical corrector can silently turn a misspelled drug into a different
+   real drug — a patient-safety risk. KG-assisted correction links the mention to
+   the drug entity and uses `treats` / `interacts_with` neighbours in the same
+   note to confirm the intended term, while named-entity preservation protects
+   correct drug names from being "corrected" at all.
+2. **Banking / financial services.** Entity names (institutions, instruments,
+   tickers) are dense, abbreviation-heavy, and easily confused (lexically similar
+   fund or ticker names denoting entirely different instruments). A KG of
+   instruments, issuers and their relationships lets the corrector disambiguate by
+   semantic context (an issuer mentioned nearby) rather than edit distance alone,
+   and the confidence-based hold step routes ambiguous financial entities to human
+   confirmation rather than guessing — the auditable behaviour compliance
+   requires.
+
+---
+
+## 7. Pending deliverables
+
+- **UI screenshots** of the Flask web app (application workflow, correction
+  recommendations, and a failure case).
