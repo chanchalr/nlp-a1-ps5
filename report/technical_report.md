@@ -72,12 +72,15 @@ no-change "correct" rows).
 | Detection precision | 0.857 | **1.000** |
 | Detection recall | 0.774 | **0.806** |
 | Detection F1 | 0.814 | **0.893** |
+| Detection F0.5 | 0.839 | **0.954** |
 | Correction accuracy | 0.645 | **0.710** |
 | False correction rate | 0.030 | **0.000** |
 
 The proposed system flags only real errors (precision 1.0) and never corrupts a
 correct word (false correction rate 0.0), at the cost of leaving some hard
-real-word errors unchanged.
+real-word errors unchanged. F0.5 (precision weighted 4×, the spell/GEC standard)
+rewards that trade-off: it rises to 0.954, above the F1 of 0.893, because
+precision leads recall.
 
 ### 2.1 Failure cases (3+)
 
@@ -129,6 +132,7 @@ multilingual aliases) and is verified by `tests/test_kg.py`.
 | Detection precision | 1.000 | 1.000 |
 | Detection recall | 1.000 | 1.000 |
 | Detection F1 | 1.000 | 1.000 |
+| Detection F0.5 | 1.000 | 1.000 |
 | Correction accuracy | 0.667 | **1.000** |
 | False correction rate | 0.000 | 0.000 |
 | Named-entity preservation | 1.000 | 1.000 |
@@ -194,7 +198,7 @@ statement's scope, though the knowledge-graph thread recurs across them
 | Multilingual support & code-switching | ✅ Task B Malayalam + code-mixed |
 | Meaning preservation / avoiding unnecessary edits | ✅ false-correction-rate 0.0, NE preservation, abstention |
 | Noisy-channel error model `P(x\|w)·P(w)`, confusion matrix, add-1 smoothing | ⚠️ partial — the `P(w)` / context side is present; there is no explicit error model (ranking is a weighted hybrid, not the noisy-channel formulation) |
-| F0.5 metric (the Session 2 GEC/spell standard) | ❌ the eval reports F1, not F0.5 |
+| F0.5 metric (the Session 2 GEC/spell standard) | ✅ reported alongside F1 (`f05_score` in `evaluation/metrics.py`, in both eval tables) |
 | Grammar check (POS, parsing, subject-verb agreement, neural GEC) | ❌ out of PS5 scope — this is a spell checker |
 | Neural / transformer correction (BERT, T5/BART, GECToR, LoRA/QLoRA) | ❌ deliberate — classical/hybrid stack by design |
 | Word-boundary / segmentation errors (`thisidea → this idea`) | ❌ not handled |
@@ -234,9 +238,10 @@ the Task B2 literature review.
 - **Conservative by design.** The system abstains when evidence is weak,
   achieving a 0.0 false-correction rate at the cost of leaving some real-word
   confusions (`their`/`there`, `it's`/`its`) unchanged.
-- **Metric convention.** The evaluation currently reports F1. Session 2 treats
-  **F0.5** (precision weighted 4×) as the spell/GEC standard; adding F0.5
-  alongside F1 would align the report with the taught convention. (Planned.)
+- **Metric convention.** The evaluation reports both F1 and **F0.5** (precision
+  weighted 4×), the latter being the spell/GEC standard Session 2 emphasises —
+  precision matters more than recall when a wrong "correction" is costlier than a
+  missed error.
 - **Hand-authored KG, 1-hop evidence.** The graph is curated rather than
   extracted from text, and the enhancer uses single-hop neighbour co-occurrence
   rather than multi-hop traversal.
