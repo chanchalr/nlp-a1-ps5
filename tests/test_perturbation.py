@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from checker.engine import SpellChecker
-from evaluation.run_perturbation_eval import (
+from evaluation.run_perturbation import (
     _load_data,
     default_cases,
     drop_edge,
