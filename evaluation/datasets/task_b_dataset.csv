@@ -1,2 +1,21 @@
 id,sentence,expected,language,error_category,notes
-1,,,en+ml,domain_term,"categories: domain_term | entity_ambiguous | context_meaning | alias_variant | code_mixed | correct | not_in_kg"
+1,"the child has astma and cough","the child has asthma and cough",en,entity_ambiguous,asthma is a KG entity; without KG the lexical pick is osteoma
+2,"he caught malara last monsoon","he caught malaria last monsoon",en,entity_ambiguous,malaria is a KG entity; without KG the pick is malar
+3,"the drug caused naseau and vomiting","the drug caused nausea and vomiting",en,entity_ambiguous,nausea is a KG symptom; without KG the pick is nassau
+4,"the allgery caused a rash","the allergy caused a rash",en,entity_ambiguous,allergy is a KG entity; without KG the pick is allegory
+5,"the patient took asprin for his headache","the patient took aspirin for his headache",en,domain_term,aspirin treats headache
+6,"she needs ibruprofen for the fever","she needs ibuprofen for the fever",en,domain_term,ibuprofen treats fever
+7,"he was given amoxicilin for the infection","he was given amoxicillin for the infection",en,domain_term,amoxicillin treats infection
+8,"take paracetmol for your fever","take paracetamol for your fever",en,domain_term,paracetamol treats fever
+9,"he suffers from migrane with nausea","he suffers from migraine with nausea",en,domain_term,migraine is_a headache
+10,"the patient developed pnuemonia","the patient developed pneumonia",en,domain_term,pneumonia is_a infection
+11,"she has diabetis and hypertension","she has diabetes and hypertension",en,domain_term,diabetes and hypertension are KG diseases
+12,"the patient has പനി and a bad coughf","the patient has പനി and a bad cough",en+ml,code_mixed,Malayalam പനി (fever) preserved; cough fixed
+13,"she took medicine for her തലവേദന and nausae","she took medicine for her തലവേദന and nausea",en+ml,code_mixed,Malayalam തലവേദന (headache) preserved; nausea fixed
+14,"he has പ്രമേഹം which is diabetis in english","he has പ്രമേഹം which is diabetes in english",en+ml,code_mixed,Malayalam പ്രമേഹം (diabetes) preserved; diabetes fixed
+15,"the doctor treated his ചുമ and sore throut","the doctor treated his ചുമ and sore throat",en+ml,code_mixed,Malayalam ചുമ (cough) preserved; throat fixed
+16,"Dr. Nair prescribed paracetamol for the fever","Dr. Nair prescribed paracetamol for the fever",en,proper_noun,proper noun Nair must be preserved
+17,"Rajesh visited the hospital in Kochi","Rajesh visited the hospital in Kochi",en,proper_noun,proper nouns Rajesh and Kochi must be preserved
+18,"The patient recovered fully after treatment","The patient recovered fully after treatment",en,correct,no errors; must not over-correct
+19,"aspirin can interact with warfarin","aspirin can interact with warfarin",en,correct,correct domain terms; interacts_with relationship
+20,"the nurse checked his blood pressure","the nurse checked his blood pressure",en,correct,no errors; must not over-correct
