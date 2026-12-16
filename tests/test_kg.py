@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 import config
@@ -29,6 +31,12 @@ def test_load__has_multilingual_aliases_on_several_entities():
         if data.get("aliases", {}).get("ml")
     ]
     assert len(with_ml) >= 5
+
+
+def test_from_data__builds_same_entities_as_load(kg: HealthcareKG):
+    with open(config.KG_PATH, encoding="utf-8") as fh:
+        rebuilt = HealthcareKG.from_data(json.load(fh))
+    assert set(rebuilt.entity_ids()) == set(kg.entity_ids())
 
 
 def test_resolve__english_alias_maps_to_canonical(kg: HealthcareKG):

@@ -41,8 +41,15 @@ class HealthcareKG:
     @classmethod
     def load(cls, path: str) -> "HealthcareKG":
         with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
+            return cls.from_data(json.load(fh))
 
+    @classmethod
+    def from_data(cls, data: dict) -> "HealthcareKG":
+        """Build a KG from an already-parsed JSON dict.
+
+        Kept separate from load so the perturbation experiment can drop a node or
+        edge from the dict and rebuild without touching the data file on disk.
+        """
         graph: nx.MultiDiGraph = nx.MultiDiGraph()
         alias_index: dict[str, str] = {}
 
