@@ -1,22 +1,55 @@
 {
-  "_comment": "Healthcare KG for Task B. >=20 entities, >=3 relationship types, multilingual (ml/hi) aliases on >=5 entities. Build the real data in the KG phase; do NOT tailor it to the eval set's expected answers.",
+  "_comment": "Healthcare KG for Task B. Entities carry per-language aliases keyed by language code; add a language by adding alias entries, no schema change. Relationship types: treats, is_a, interacts_with. Malayalam (ml) aliases should be verified by a fluent speaker.",
   "entities": [
-    {
-      "id": "paracetamol",
-      "type": "Drug",
-      "aliases": {
-        "en": ["acetaminophen"],
-        "ml": [],
-        "hi": []
-      }
-    }
+    {"id": "paracetamol", "type": "Drug", "aliases": {"en": ["acetaminophen"], "ml": ["പാരസെറ്റമോൾ"], "hi": []}},
+    {"id": "ibuprofen", "type": "Drug", "aliases": {"en": ["brufen"], "ml": [], "hi": []}},
+    {"id": "aspirin", "type": "Drug", "aliases": {"en": ["acetylsalicylic acid"], "ml": [], "hi": []}},
+    {"id": "amoxicillin", "type": "Drug", "aliases": {"en": ["amoxil"], "ml": [], "hi": []}},
+    {"id": "metformin", "type": "Drug", "aliases": {"en": ["glucophage"], "ml": [], "hi": []}},
+    {"id": "insulin", "type": "Drug", "aliases": {"en": [], "ml": ["ഇൻസുലിൻ"], "hi": []}},
+    {"id": "warfarin", "type": "Drug", "aliases": {"en": ["coumadin"], "ml": [], "hi": []}},
+    {"id": "cetirizine", "type": "Drug", "aliases": {"en": ["zyrtec"], "ml": [], "hi": []}},
+
+    {"id": "analgesic", "type": "DrugClass", "aliases": {"en": ["painkiller"], "ml": ["വേദനസംഹാരി"], "hi": []}},
+    {"id": "antibiotic", "type": "DrugClass", "aliases": {"en": [], "ml": ["ആന്റിബയോട്ടിക്"], "hi": []}},
+    {"id": "antihistamine", "type": "DrugClass", "aliases": {"en": [], "ml": [], "hi": []}},
+
+    {"id": "fever", "type": "Disease", "aliases": {"en": ["pyrexia"], "ml": ["പനി"], "hi": []}},
+    {"id": "diabetes", "type": "Disease", "aliases": {"en": ["diabetes mellitus"], "ml": ["പ്രമേഹം"], "hi": []}},
+    {"id": "hypertension", "type": "Disease", "aliases": {"en": ["high blood pressure"], "ml": ["രക്താതിമർദ്ദം"], "hi": []}},
+    {"id": "asthma", "type": "Disease", "aliases": {"en": [], "ml": ["ആസ്ത്മ"], "hi": []}},
+    {"id": "pneumonia", "type": "Disease", "aliases": {"en": [], "ml": ["ന്യുമോണിയ"], "hi": []}},
+    {"id": "malaria", "type": "Disease", "aliases": {"en": [], "ml": ["മലമ്പനി"], "hi": []}},
+    {"id": "infection", "type": "Disease", "aliases": {"en": [], "ml": ["അണുബാധ"], "hi": []}},
+    {"id": "migraine", "type": "Disease", "aliases": {"en": [], "ml": ["കൊടിഞ്ഞി"], "hi": []}},
+    {"id": "allergy", "type": "Disease", "aliases": {"en": [], "ml": ["അലർജി"], "hi": []}},
+
+    {"id": "headache", "type": "Symptom", "aliases": {"en": [], "ml": ["തലവേദന"], "hi": []}},
+    {"id": "cough", "type": "Symptom", "aliases": {"en": [], "ml": ["ചുമ"], "hi": []}},
+    {"id": "nausea", "type": "Symptom", "aliases": {"en": [], "ml": ["ഓക്കാനം"], "hi": []}},
+    {"id": "fatigue", "type": "Symptom", "aliases": {"en": ["tiredness"], "ml": ["ക്ഷീണം"], "hi": []}}
   ],
   "relationships": [
-    {
-      "_comment": "relationship types to use: treats, is_a, interacts_with",
-      "source": "paracetamol",
-      "target": "fever",
-      "type": "treats"
-    }
+    {"source": "paracetamol", "target": "fever", "type": "treats"},
+    {"source": "ibuprofen", "target": "fever", "type": "treats"},
+    {"source": "aspirin", "target": "headache", "type": "treats"},
+    {"source": "amoxicillin", "target": "infection", "type": "treats"},
+    {"source": "amoxicillin", "target": "pneumonia", "type": "treats"},
+    {"source": "metformin", "target": "diabetes", "type": "treats"},
+    {"source": "insulin", "target": "diabetes", "type": "treats"},
+    {"source": "cetirizine", "target": "allergy", "type": "treats"},
+
+    {"source": "paracetamol", "target": "analgesic", "type": "is_a"},
+    {"source": "ibuprofen", "target": "analgesic", "type": "is_a"},
+    {"source": "aspirin", "target": "analgesic", "type": "is_a"},
+    {"source": "amoxicillin", "target": "antibiotic", "type": "is_a"},
+    {"source": "cetirizine", "target": "antihistamine", "type": "is_a"},
+    {"source": "pneumonia", "target": "infection", "type": "is_a"},
+    {"source": "malaria", "target": "infection", "type": "is_a"},
+    {"source": "migraine", "target": "headache", "type": "is_a"},
+
+    {"source": "warfarin", "target": "aspirin", "type": "interacts_with"},
+    {"source": "warfarin", "target": "ibuprofen", "type": "interacts_with"},
+    {"source": "ibuprofen", "target": "aspirin", "type": "interacts_with"}
   ]
 }
